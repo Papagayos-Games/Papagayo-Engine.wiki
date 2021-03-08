@@ -1,4 +1,4 @@
-**¡¡Bienvenido a la Wiki!!**
+# **¡¡Bienvenido a la Wiki!!**
 
 Aquí puedes obtener información acerca de: 
 - [Documentación](https://github.com/Proyecto03/Motor/wiki/Documentacion) del proyecto. Aquí se muestran y se especifican las distintas partes del motor.
