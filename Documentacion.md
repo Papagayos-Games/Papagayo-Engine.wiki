@@ -1,2 +1,2 @@
 # Versiones
-- [v1](https://github.com/Proyecto03/Motor/wiki/Documentacion/v1)
+- [v1](https://github.com/Papagayos-Games/Motor/wiki/Documentacion/v1)
