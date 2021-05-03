@@ -3,7 +3,7 @@
 Bienvenido al manual de compilación de **Papagayo Engine**. Para empezar, hay que tener descargados e instalados los siguientes elementos:
 
 - Microsoft Visual Studio -> Click [aquí](https://visualstudio.microsoft.com/es/downloads/)
-- CMake -> Click [aquí](https://visualstudio.microsoft.com/es/downloads/). En este caso hay que descagar el archivo para windows x64 con extensión .msi y ejecutarlo para comenzar la instalación. Durante el proceso de instalación hay que seleccionar **AddCmake to the system PATH for current user** como se muestra en la siguiente imagen.
+- CMake -> Click [aquí](https://cmake.org/download/). En este caso hay que descagar el archivo para windows x64 con extensión .msi y ejecutarlo para comenzar la instalación. Durante el proceso de instalación hay que seleccionar **AddCmake to the system PATH for current user** como se muestra en la siguiente imagen.
 
 ![cmakeImage](https://user-images.githubusercontent.com/47497948/116894592-8a166d80-ac32-11eb-815c-803a33bfcf24.png)
 
