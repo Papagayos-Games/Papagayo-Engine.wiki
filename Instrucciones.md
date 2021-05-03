@@ -11,7 +11,7 @@ Por otro lado, hay que ejecutar **Windows Powershell** como **administrador**, p
 
 ![imageWP](https://user-images.githubusercontent.com/47497948/116894752-b500c180-ac32-11eb-80d8-c7e4f57269a3.png)
 
-Una vez se haya iniciado habrá que ejecutar **Set-ExecutionPolicy Unrestrected** para que se pueda ejecutar **build.ps1** ubicado en la carpeta del proyecto.
+Una vez se haya iniciado habrá que ejecutar **Set-ExecutionPolicy Unrestricted** para que se pueda ejecutar **build.ps1** ubicado en la carpeta del proyecto.
 
 ![imagePolicy](https://user-images.githubusercontent.com/47497948/116894945-ef6a5e80-ac32-11eb-9a7e-4a30e84f2348.png)
 
