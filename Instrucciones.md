@@ -17,6 +17,7 @@ Una vez se haya iniciado habrá que ejecutar **Set-ExecutionPolicy Unrestrected*
 
 Finalmente, mediante el comando **cd** acceder a la carpeta **Papagayo-Engine/buildScripts/** donde se ubica el archivo **build.ps1**. Para ejecutarlo escribir en **Powershell** lo siguiente: ./build.ps1 y esperar a que termine el proceso. Una vez se haya completado, ya tendrás el motor operativo para poder realizar tus juegos, para lo cual deberías ver la [Documentación](https://github.com/Papagayos-Games/Papagayo-Engine/wiki/Documentacion) en su versión final. 
 
+Para compilar una sola configuración:
 - Se puede escribir: **./build.ps1 -NDebug** para compilar solo en Debug 
 - Se puede escribir: **./build.ps1 -NRelease** para compilar solo en Release
 
