@@ -17,10 +17,11 @@ de dicha tabla una vez hayamos añadido todas las funciones que necesitemos.
 ```Lua
 local default = {}
 
-default["instantiate"] = function (params)
+default["instantiate"] = function (params, entity)
     --Método al que se llama al crear el componente
     --p = JSON:decode(params)
     local self = {}
+    self.entity = entity
     return self
 end
 
@@ -37,8 +38,7 @@ return default
 ```
 
 ### **Instantiate**
-En la función **instantiate**, se declara una tabla local que se devolverá al motor con los parámetros y variables necesarios para de esa clase. Se podrá
-pasarle parámetros a esta clase al momento de construirla (mediante un archivo **.json**) de la siguiente forma:
+En la función **instantiate**, se declara una tabla local que se devolverá al motor con los parámetros y variables necesarios para de esa clase. También recibe como parámetro la propia entidad que contiene a este componente de lua. Se podrá pasarle parámetros a esta clase al momento de construirla (mediante un archivo **.json**) de la siguiente forma:
 
 ```json 
 //archivo .json
@@ -65,7 +65,7 @@ local JSON = assert(loadfile "LuaScripts/json.lua")() --Archivo para la conversi
 --CLASE PLAYERCONTROLLER
 local playerController = {}
 
-playerController["instantiate"] = function (params)
+playerController["instantiate"] = function (params, entity)
     print("Instantiate: playerController")
     p = JSON:decode(params)
     local self = {}
@@ -78,6 +78,7 @@ playerController["instantiate"] = function (params)
         self.speed = 1
     end
 
+    self.entity = entity
     return self
 end
 ``` 
