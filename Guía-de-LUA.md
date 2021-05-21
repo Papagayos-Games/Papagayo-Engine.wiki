@@ -193,8 +193,9 @@ tr:setRotation(Vector3(0,0,0))
 
 --Cambiar las dimensiones del transform
 tr:setDimension(Vector3(1,1,1))
-
 ```
+
+``` LUA
 local mesh = lua:getMesh(_self.entity) -- devuelve el componente con maya de esta entidad
 local plane = lua:getPlane(_self.entity) -- devuelve el componente plano asociado a la entidad
 local light = lua:getLight(_self.entity) -- devuelve el componente luz asociado a la entidad
@@ -204,7 +205,10 @@ local newEntity = lua:instantiate("nombreDelPrefab") --instancia una entidad def
 local currentScene = lua:getCurrentScene() -- obtener la escena actual en ejecucion
 local UIButton = lua:getUIButton(_self.entity) -- devuelve el componente UIButton asociado a la entidad
 local OgreContext = lua:getOgreContext() --devuelve ogreContext
+```
 
+### Otros métodos
+```Lua
 --Para cambiar de escena
 lua:changeScene("nombreDeLaEscena")
 
