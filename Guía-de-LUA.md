@@ -110,24 +110,106 @@ En la función **update** se implementarían el comportamiento que queremos que 
 
 ## Cómo trabajar en LUA con clases del motor
 
-Se pueden acceder a determinados componentes o sistemas de nuestro motor desde Lua. Para ello hemos definido una lista de funciones a las que podemos llamar desde las funciones **start** y **update**
+Se pueden acceder a determinados componentes o sistemas de nuestro motor desde Lua. Para ello hemos definido una lista de funciones y clases que podemos utilizar en lua.
+
+### Relacionadas con la clase entidad
 
 ```Lua
---Funciones que se pueden coger directamente desde lua
 
-_self.entity = lua:getEntity("nombreDeLaEntidad") --devuelve la entidad
-_self.rb = lua:getRigidbody(_self.entity) -- devuelve el componente rigidbody asociado a la entidad
-_self.tr = lua:getTransform(_self.entity) --devuelve el componente transform asociado a la entidad
-_self.mesh = lua:getMesh(_self.entity) --devuelve el componente con maya de esta entidad
-_self.plane = lua:getPlane(_self.entity)
-_self.plane = lua:getPlane(_self.entity)
-_self.plane = lua:getPlane(_self.entity)
+--devuelve la entidad cuyo nombre es el que viene definido en los parámetros
+_self.entity = lua:getEntity("nombreDeLaEntidad") 
 
+--Llamada al metodo start de la entidad (para llamar al metodo setUP todos los componentes)
+_self.entity:start()
 
+--Coger el nombre asociado a la entidad
+local name = _self.entity:getName()
 
+``` 
 
---COMPLETAR CON LAS FUNCIONES A LAS QUE SE PUEDE LLAMAR
+### Relacionadas con el componente Rigidbody
+```Lua
 
+-- devuelve el componente rigidbody asociado a la entidad
+local rb = lua:getRigidbody(_self.entity) 
+
+--Settea la posicion del rigidBody en la posicion 0,0,0 para la gestion física
+rb:setPosition(Vector3(0,0,0)) 
+
+--Aplica una fuerza al rb
+--params: fuerza, posicion relativa, modo (0 normal, 1 impulso)
+rb:addForce1(Vector3(0,10,0), Vector3(0,0,0), 0)
+
+--Cambia la gravedad con la que se ve afectado este cuerpo
+rb:setGravity(Vector3(0,-10,0))
+
+--Marcar el objeto como Trigger o no
+rb:setTrigger(true)
+
+--Comprobar si el objeto es Trigger o no
+local isTrigger = rb:isTrigger()
+
+--RigidBody cinemático
+rb:setKinematic(true)
+
+--Comprobar si el rigidbody es cinemático
+local isKinematic = rb:isKinematic()
+
+--RigidBody estático
+rb:setStatic(true)
+
+--Comprobar si el rigidbody es estático
+local isStatic = rb:isStatic()
+
+--Definir la velocidad lineal del rigidbody
+rb:setLinearVelocity(Vector3(10,0,0))
+
+--Coger la velocidad lineal del rigidbody
+local vel = rb:getLinearVelocity()
+
+--Detectar colisiones con un objeto especifico
+local collision = rb:onCollisionEnter("idDelObjetoAComprobarColision")
+```
+
+### Relacionadas con el componente Transform
+```Lua
+-- devuelve el componente transform asociado a la entidad
+local tr = lua:getTransform(_self.entity)
+
+--Devuelve un Vector3 con la posicion del Transform
+local pos = tr:getPosition()
+
+--Devuelve un Vector3 con la rotacion del Transform
+local rot = tr:getRotation()
+
+--Devuelve un Vector3 con las dimensiones del Transform
+local scale = tr:getDimensions()
+
+--Cambiar la posicion del transform
+tr:setPosition(Vector3(0,0,0))
+
+--Cambiar la rotacion del transform
+tr:setRotation(Vector3(0,0,0))
+
+--Cambiar las dimensiones del transform
+tr:setDimension(Vector3(1,1,1))
+
+```
+local mesh = lua:getMesh(_self.entity) -- devuelve el componente con maya de esta entidad
+local plane = lua:getPlane(_self.entity) -- devuelve el componente plano asociado a la entidad
+local light = lua:getLight(_self.entity) -- devuelve el componente luz asociado a la entidad
+local camera = lua:getCamera(_self.entity) -- devuelve el componente camara asociado a la entidad
+local luaComponent = lua:getLuaClass("nombreDeLaClase") --devuelve la clase de lua (script) 
+local newEntity = lua:instantiate("nombreDelPrefab") --instancia una entidad definida en un prefab y la devuelve
+local currentScene = lua:getCurrentScene() -- obtener la escena actual en ejecucion
+local UIButton = lua:getUIButton(_self.entity) -- devuelve el componente UIButton asociado a la entidad
+local OgreContext = lua:getOgreContext() --devuelve ogreContext
+
+--Para cambiar de escena
+lua:changeScene("nombreDeLaEscena")
+
+--Para cerrar la aplicacion
+lua:closeApp()
 
 ```
 
