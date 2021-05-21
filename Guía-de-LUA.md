@@ -93,11 +93,12 @@ en el update sin tener que estar cogiéndolo en cada iteración del bucle.
 
 default["start"] = function (_self, lua)
     --Cogemos el RigidBody
-    _self.rb =  lua:getRigidBody(lua:getEntity(_self.name))
+    _self.rb =  lua:getRigidBody(_self.entity) --Suponiendo que en el instantiate hemos cogido la entidad
 end
 
 default["update"] = function (_self, lua)
-    _self.rb:addForce(Vector3(-10,0,0))
+    _self.rb:addForce(Vector3(-10,0,0), Vector3(0,0,0), 1) --Recibe fuerza, posicion relativa al rigidbody del que ejercemos la fuerza, 
+                                                           --modo->0 normal 1 impulso
 end
 
 --... resto de funciones de lua
@@ -114,8 +115,16 @@ Se pueden acceder a determinados componentes o sistemas de nuestro motor desde L
 ```Lua
 --Funciones que se pueden coger directamente desde lua
 
-_self.entity = lua:getEntity(_self.name) --devuelve la entidad
-_self.rb = lua:getRigidbody(_self.entity) -- devuelve el rigidbody asociado a la entidad
+_self.entity = lua:getEntity("nombreDeLaEntidad") --devuelve la entidad
+_self.rb = lua:getRigidbody(_self.entity) -- devuelve el componente rigidbody asociado a la entidad
+_self.tr = lua:getTransform(_self.entity) --devuelve el componente transform asociado a la entidad
+_self.mesh = lua:getMesh(_self.entity) --devuelve el componente con maya de esta entidad
+_self.plane = lua:getPlane(_self.entity)
+_self.plane = lua:getPlane(_self.entity)
+_self.plane = lua:getPlane(_self.entity)
+
+
+
 
 --COMPLETAR CON LAS FUNCIONES A LAS QUE SE PUEDE LLAMAR
 
