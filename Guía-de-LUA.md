@@ -5,7 +5,7 @@ Bienvenido al manual de uso de LUA de **Papagayo Engine**. En esta guía tratare
 - Cómo crear una clase con LUA y cómo añadirla a una entidad del juego
 - Cómo trabajar en LUA con clases del motor
 
-## Cómo crear una clase en LUA  y cómo añadirla a una entidad del juego
+# Cómo crear una clase en LUA  y cómo añadirla a una entidad del juego
 
 Las clases de LUA que procesa nuestro motor deben de seguir el siguiente convenio: 
 
@@ -37,7 +37,7 @@ end
 return default
 ```
 
-### **Instantiate**
+## **Instantiate**
 En la función **instantiate**, se declara una tabla local que se devolverá al motor con los parámetros y variables necesarios para de esa clase. También recibe como parámetro la propia entidad que contiene a este componente de lua. Se podrá pasarle parámetros a esta clase al momento de construirla (mediante un archivo **.json**) de la siguiente forma:
 
 ```json 
@@ -82,7 +82,7 @@ playerController["instantiate"] = function (params, entity)
     return self
 end
 ``` 
-### **Start**
+## **Start**
 
 La función **start** nos sirve para obtener variables relativas por ejemplo a otros componentes que contiene nuestra entidad o
 cualquier otra del juego. Recibe dos parámetros: **_self** que es la tabla que creamos en el método instatiate y que contenía informacion y **lua**. Este lua es una referencia a nuestro LUAManager del motor, gracias al cual (y haciendo llamadas a sus métodos) podemos acceder a las entidades, managers y otros componentes del motor según necesitemos para hacer comprobaciones de qué teclas han sido pulsadas o para obtener por ejemplo el RigiBody de nuestra entidad y aplicarle una fuerza en una circunstancia concreta. Puesto que **_self** es una tabla de Lua podemos ir añadiéndole parámetros según nos convenga. Por ejemplo, podríamos coger el RigidBody de la entidad en el start y como ya contamos con la referencia en la tabla _self usarlo 
@@ -103,16 +103,16 @@ end
 
 --... resto de funciones de lua
 ```
-### **Update**
+## **Update**
 
 En la función **update** se implementarían el comportamiento que queremos que este componente tenga en cada iteración del bucle. Recibe de la misma forma que el **start** la tabla _self con las variables que necesite y el LUAManager.
 
 
-## Cómo trabajar en LUA con clases del motor
+# Cómo trabajar en LUA con clases del motor
 
 Se pueden acceder a determinados componentes o sistemas de nuestro motor desde Lua. Para ello hemos definido una lista de funciones y clases que podemos utilizar en lua.
 
-### Relacionadas con la clase entidad
+## Relacionadas con la clase entidad
 
 ```Lua
 
@@ -127,7 +127,7 @@ local name = _self.entity:getName()
 
 ``` 
 
-### Relacionadas con el componente Rigidbody
+## Relacionadas con el componente Rigidbody
 ```Lua
 
 -- devuelve el componente rigidbody asociado a la entidad
@@ -171,7 +171,7 @@ local vel = rb:getLinearVelocity()
 local collision = rb:onCollisionEnter("idDelObjetoAComprobarColision")
 ```
 
-### Relacionadas con el componente Transform
+## Relacionadas con el componente Transform
 ```Lua
 -- devuelve el componente transform asociado a la entidad
 local tr = lua:getTransform(_self.entity)
@@ -195,20 +195,193 @@ tr:setRotation(Vector3(0,0,0))
 tr:setDimension(Vector3(1,1,1))
 ```
 
-``` LUA
-local mesh = lua:getMesh(_self.entity) -- devuelve el componente con maya de esta entidad
-local plane = lua:getPlane(_self.entity) -- devuelve el componente plano asociado a la entidad
-local light = lua:getLight(_self.entity) -- devuelve el componente luz asociado a la entidad
-local camera = lua:getCamera(_self.entity) -- devuelve el componente camara asociado a la entidad
-local luaComponent = lua:getLuaClass("nombreDeLaClase") --devuelve la clase de lua (script) 
-local newEntity = lua:instantiate("nombreDelPrefab") --instancia una entidad definida en un prefab y la devuelve
-local currentScene = lua:getCurrentScene() -- obtener la escena actual en ejecucion
-local UIButton = lua:getUIButton(_self.entity) -- devuelve el componente UIButton asociado a la entidad
-local OgreContext = lua:getOgreContext() --devuelve ogreContext
+## Relacionada con el componente Mesh
+```LUA 
+-- devuelve el componente con maya de esta entidad
+local mesh = lua:getMesh(_self.entity)
+
+--metodo para desactivar/activar el componente y su nodo
+mesh:setActive(false)
+
+--Cambiar el material asociado a la maya
+mesh:setMaterial("nombreMaterial")
 ```
 
-### Otros métodos
+## Relacionados con el componente Camera
+```LUA 
+-- devuelve el componente cámara asociado a la entidad
+local camera = lua:getCamera(_self.entity)
+
+--Desplazar la cámara 
+camera:setCameraPos(Vector3(2,0,0))
+
+--Obtener la posición local de la cámara en relación a su posición en el transform
+local camPos = camera:getCameraPos()
+
+--Cambiar la dirección hacia la que está mirando la cámara
+camera:setCameraDir(Vector3(-50,0,0))
+
+--Cambiar el color del viewport asociado a la cámara
+camera:setBackgroundColor(Vector3(1.0,0,0), 0.5)
+
+--SOLO SE RENDERIZA LO QUE SE ENCUENTRE EN ESTOS 2 PLANOS
+--Cambiar la distancia a la que se encuentra el plano cercano
+camera:setNearClipDistance(1)
+
+--Cambiar la distancia a la que se encuentra el plano lejano
+camera:setFarClipDistance(1000)
+
+--Dada una posicion, proyectamos dicha posicion en la pantalla para obtener sus coordenadas en la ventana en forma de Vector3
+local screenPos = camera:getScreenCoordinates(lua:getTransform(lua:getEntity("Player")):getPosition())
+
+```
+
+## Relacionadas con el componente Plane
+```LUA
+-- devuelve el componente plano asociado a la entidad
+local plane = lua:getPlane(_self.entity) 
+
+--Cambiar el material asociado al plano
+plane:setMaterial("NombreDelMaterial")
+
+```
+
+## Relacionados con el componente Light
+```LUA 
+--devuelve el componente luz asociado a la entidad
+local light = lua:getLight(_self.entity) 
+
+--Encender la luz
+light:turnOn()
+
+--Apagar la luz
+light:turnOff()
+
+--Cambiar el color de la luz
+lua:setColor(Vector3(1.0, 0, 0))
+
+--Cambiar la intensidad de la luz (valores entre 0 y 1)
+lua:setLightPower(0.5)
+
+--Determinar si esta luz produce sombras o no
+lua:setCastShadow(true)
+
+´´´
+## Relacionados con el componente UIButton
+
+```LUA
+--Devuelve el componente UIButton asociado a la entidad
+local UIButton = lua:getUIButton(_self.entity)
+
+--Devuelve un booleano diciendo si ha sido pulsado este boton o no
+local isPressed = UIButton:getButtonPressed()
+
+--Metodo a invocar cuando el boton ha sido pulsado
+UIButton:buttonWasPressed()
+
+--Metodo a invocar cuando se suelta el boton
+UIButton:buttonNotPressed()
+
+```
+
+## Relacionados con la clase Scene
+
+```LUA 
+-- obtener la escena actual en ejecución
+local currentScene = lua:getCurrentScene() 
+
+--Limpiar la escena, borrando todas sus entidades, componentes, etc.
+currentScene:clean()
+
+--Añadir una entidad que hemos creado a la escena
+local newEnt = lua:instantiate("nombreDelPrefab") 
+currentScene:addEntity(newEnt)
+
+--Cambiar el nombre de la escena
+currentScene:setName("NuevoNombre")
+
+--Obtener el nombre de la escena
+local sceneName = currentScene:getName()
+
+--Obtener una entidad de la escena en base a su nombre
+local player = currentScene:getEntity("Player")
+
+--Destruir una entidad de la escena (pasando dicha entidad como parámetro)
+currentScene:destroyEntity(player)
+
+--Destruir una entidad de la escena (pasando el nombre de la entidad como parámetro)
+currentScene:destroyEntityByName("Player")
+
+```
+## Relacionados con OgreContext
+``` LUA
+--devuelve ogreContext
+local OgreContext = lua:getOgreContext()
+
+--Obtener el ancho de la pantalla (int)
+local ancho = OgreContext:getWindowWidth()
+
+--Obtener el alto de la pantalla (int)
+local alto = OgreContext:getWindowHeight()
+
+```
+## Relacionados con el inputSystem
+
+Para facilitar el uso de esta clase, facilitamos un script de lua llamado keycode.lua con el siguiente contenido:
+
+```LUA
+-- Almacena las teclas que vayamos a usar para el input
+-- Para anyadir una tecla nueva hay que buscar en el archivo SDL_scancode.h
+Keycode = {
+    A = 4,
+    D = 7,
+    S = 22,
+    W = 26,
+    Return = 40,
+    Escape = 41,
+    SpaceBar = 44
+}
+
+-- Botones del raton
+MouseButton = {Left = 1, Right = 2, Middle = 3} 
+```
+
+Para usarlo en cualquiera de nuestros scripts, es necesario añadir la siguiente línea: 
+
+```LUA 
+assert(loadfile "LuaScripts/keycode.lua")()
+```
+
+Y finalmente, los métodos que podemos invocar desde LUA para controlar el input
+```LUA 
+--Obtener una referencia al inputSystem
+local input = lua:getInputManager()
+
+--Comprobar si la tecla A ha sido pulsada
+local keyPressed = input:keyPressed(Keycode.A)
+
+--Comprobar si la tecla del ratón que pasas por parámetros ha sido pulsada 
+local mouseButtonPressed = input:mouseButtonPressed(MouseButton.Left)
+
+--Obtener la coordenada X del ratón en la ventana
+local mouseX = input:getMouseX()
+
+--Obtener la coordenada Y del ratón en la ventana
+local mouseY = input:getMouseY()
+
+--Devuelve el tiempo desde el que 
+local time = input:getTicks()
+
+```
+
+## Otros métodos
 ```Lua
+--instancia una entidad definida en un prefab y la devuelve
+local newEntity = lua:instantiate("nombreDelPrefab") 
+
+--devuelve la clase de lua (script) 
+local luaComponent = lua:getLuaClass("nombreDeLaClase") 
+
 --Para cambiar de escena
 lua:changeScene("nombreDeLaEscena")
 
@@ -216,7 +389,3 @@ lua:changeScene("nombreDeLaEscena")
 lua:closeApp()
 
 ```
-
-
-
-
