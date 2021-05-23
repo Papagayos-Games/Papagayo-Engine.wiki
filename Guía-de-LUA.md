@@ -265,8 +265,8 @@ lua:setLightPower(0.5)
 
 --Determinar si esta luz produce sombras o no
 lua:setCastShadow(true)
+```
 
-´´´
 ## Relacionados con el componente UIButton
 
 ```LUA
