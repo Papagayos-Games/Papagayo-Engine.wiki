@@ -303,3 +303,27 @@ Es importante destacar, que la mayoría de componentes son únicos, por lo que s
 }
 ```
 ## <a name = "tiposComp"></a>4.1 Tipos de componentes
+## <a name = "tiposComp"></a>4.1 Tipos de componentes
+Los componentes que se pueden agregar a los prefabs son los siguientes:
+ Transform,
+ Plane,
+ Camera,
+ Light,
+ Mesh,
+ LuaComponent,
+ Rigidbody,
+ UIbutton,
+ UIImage,
+ UILabel,
+ UIPointer y
+ UISlider.
+
+Para crear un componente es muy importante especificar a que tipo de sistema pertenece, los cuales pueden ser: 
+ Common,
+ Render,
+ LUA,
+ Physics,
+ y UI.
+
+ A continuación se detallarán cada uno de los componentes.
+
