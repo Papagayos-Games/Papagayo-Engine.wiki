@@ -2,15 +2,15 @@
 Bienvenido a la guía del motor **_Papagayo Engine_** desarrollado por **_Papagayo Games_**. Puedes ver las características principales del proyecto en [Documentación](https://github.com/Papagayos-Games/Papagayo-Engine/wiki/Documentacion).
 
 # Índice
-- 1. [Introducción](#intro)
-- 2. [Cómo empezar](#begin)
+- 1 . [Introducción](#intro)
+- 2 . [Cómo empezar](#begin)
     - 2.1 [Creando un proyecto](#beginProj)
     - 2.2 [Carpeta bin PapagayoEngine](#beginOgre)
     - 2.3 [Iniciando main.cpp](#beginMain)
-- 3. [Archivos .json. Prefabs y Scenes](#prefabScenes)
-- 4. [Componentes - ¿Cómo creo Prefabs?](#beginComp)
+- 3 . [Archivos .json. Prefabs y Scenes](#prefabScenes)
+- 4 . [Componentes - ¿Cómo creo Prefabs?](#beginComp)
     - 4.1 [Tipos de componentes](#tiposComp)
-    
+
 # <a name = "intro"></a>1. Introducción
 
 
@@ -70,12 +70,12 @@ Dentro de la carpeta **bin** de **Papagayo-Engine** vienen incluidos varios arch
 
 ## <a name = "beginMain"></a>2.3 Iniciando main.cpp
 Para arrancar el motor e inicializar el juego en **main.cpp** debería existir la función **main** que es donde se va hacer uso de la función **init** de **Papagayo-Engine** mediante unos cuantos parámetros. 
-- 1. **_SchemeName_**: es el nombre de la configuración scheme que se usará para el sistema de renderizado de las interfaces.
-- 2. **_SchemeFile_**: es el nombre del archivo de configuración **_.scheme_**.
-- 3. **_FontFile_**: es el nombre del archivo **.font** que se usará como fuente del texto. creado mediantes los componentes de la interfaz.
-- 4. **_StartScene_**: es el nombre del archivo **scenes.json** donde se ubican las distintas escenas del juego.
-- 5. **_Music_**: es el nombre del archivo de audio que se va a reproducir desde el primer momento. Para cambiarlo de forma dinámica puedes ver [Guía LUA](https://github.com/Papagayos-Games/Papagayo-Engine/wiki/Gu%C3%ADa-de-LUA) para conocer cómo crear scripts de lua.
-- 6. **_SkyPlane_**: es el nombre del fondo inicial que presenta el juego. Es un nombre que se obtiene desde un archivo **.material**.
+- 1 . **_SchemeName_**: es el nombre de la configuración scheme que se usará para el sistema de renderizado de las interfaces.
+- 2 . **_SchemeFile_**: es el nombre del archivo de configuración **_.scheme_**.
+- 3 . **_FontFile_**: es el nombre del archivo **.font** que se usará como fuente del texto. creado mediantes los componentes de la interfaz.
+- 4 . **_StartScene_**: es el nombre del archivo **scenes.json** donde se ubican las distintas escenas del juego.
+- 5 . **_Music_**: es el nombre del archivo de audio que se va a reproducir desde el primer momento. Para cambiarlo de forma dinámica puedes ver [Guía LUA](https://github.com/Papagayos-Games/Papagayo-Engine/wiki/Gu%C3%ADa-de-LUA) para conocer cómo crear scripts de lua.
+- 6 . **_SkyPlane_**: es el nombre del fondo inicial que presenta el juego. Es un nombre que se obtiene desde un archivo **.material**.
 
 ##### <a name = "ejMain"></a>Ejemplo main
 ```c++
