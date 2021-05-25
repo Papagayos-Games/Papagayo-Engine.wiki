@@ -10,9 +10,19 @@ Bienvenido a la guía del motor **_Papagayo Engine_** desarrollado por **_Papaga
 - 3 . [Archivos .json. Prefabs y Scenes](#prefabScenes)
 - 4 . [Componentes - ¿Cómo creo Prefabs?](#beginComp)
     - 4.1 [Tipos de componentes](#tiposComp)
+- 5 . [Componentes Common](#beginCommon)
+    - 5.1 [Transform](#tr)
+- 6 . [Componentes Render](#beginRender)
+    - 6.1 [Plane](#planecmp)
+    - 6.2 [Camera](#cam)
+    - 6.3 [Light](#lightcmp)
+    - 6.4 [Mesh](#meshcmp)
+- 7 . [Componentes Physics](#beginPhysics)
+    - 7.1 [RigidBody](#rb)
+- 8 . [Componentes UI](#beginUI)
+- 9 . [Componentes LUA](#beginLUA)
 
 # <a name = "intro"></a>1. Introducción
-
 
 Durante esta guía se explicará cómo empezar a construir tu propio juego con **Papagayo-Engine** para que te hagas multimillonario. Se explicará cómo iniciar el proyecto, cómo crear **_Prefabs_** (objetos prefabricados), cómo crear escenas y también habrá una breve explicación sobre cómo estructurar el proyecto de la mejor manera posible.
 
@@ -302,7 +312,7 @@ Es importante destacar, que la mayoría de componentes son únicos, por lo que s
   ]
 }
 ```
-## <a name = "tiposComp"></a>4.1 Tipos de componentes
+
 ## <a name = "tiposComp"></a>4.1 Tipos de componentes
 Los componentes que se pueden agregar a los prefabs son los siguientes:
  Transform,
@@ -325,5 +335,278 @@ Para crear un componente es muy importante especificar a que tipo de sistema per
  Physics,
  y UI.
 
- A continuación se detallarán cada uno de los componentes.
+##### Resumen
+|Common|Render|LUA|Physics|UI|
+|-|-|-|-|-|
+|[Transform](#tr)|[Plane](#planecmp)|[LuaComponent](#luacmp)|[RigidBody](#rb)|[UIButton](#buttonUI)|
+|-|[Camera](#cam)|-|-|[UIImage](#ImageUI)|
+|-|[Light](#lightcmp)|-|-|[UILabel](#labelUI)|
+|-|[Mesh](#meshcmp)|-|-|[UIPointer](#pointerUI)|
+|-|-|-|-|[UISlider](#sliderUI)|
 
+# <a name = "beginCommon"></a>5. Componentes Common
+"Type": "Common"
+## <a name = "tr"></a>5.1 Transform
+**"Component": "Transform"**
+
+Componente transform de la entidad que sirve para posicionar, rotar y escalar el objeto a nivel mundial. Posee los siguientes parámetros de configuración en .json:
+- **Posición**: se trata de un vector en 3 dimensiones, por tanto recibe 3 valores (x, y, z). Se identifica en **.json** como **"position"**.
+- **Velocidad**: se trata de un vector en 3 dimensiones, por tanto recibe 3 valores (x, y, z). Se identifica en **.json** como **"velocity"**.
+- **Dimensiones**: se trata de un vector en 3 dimensiones, por tanto recibe 3 valores (x, y, z). Se identifica en **.json** como **"dimensions"**.
+- **Rotación**: se trata de un vector en 3 dimensiones, por tanto recibe 3 valores (x, y, z). Se identifica en **.json** como **"rotation"**.
+
+#### Ejemplo
+```json
+{
+  "Components": 
+  [
+    {
+      "Component": "Transform",
+      "Type": "Common",
+      "Parameters": {
+        "position": [ 0, 0, 0],
+        "velocity": [ 0, 0, 0 ],
+        "dimensions": [ 1, 1, 1 ],
+        "rotation": [ 0, 0, 0 ]
+      }
+    }
+  ]
+}
+```
+
+# <a name = "beginRender"></a>6. Componentes Render
+**"Type": "Render"**
+## <a name = "planecmp"></a>6.1 Plane
+**"Component": "Plane"**
+
+Se trata de un componente que se asocia a la entidad para que se trate como un plano, se puede usar en sustitución del componente **Mesh**, ya que se puede renderizar como un plano con una textura, por tanto, es recomendable no utilizarla junto con **Mesh** porque sería desperdiciar memoria. Posee los siguientes parámetros de configuración en .json:
+- **Nombre**: identificador del plano en el subsistema de renderizado. Se identifica en **.json** como **planeName**.
+- **Ancho**: variable numérica que determina el ancho del componente. Se identifica en **.json** como **width**.
+- **Alto**: variable numérica que determina el ancho del componente. Se identifica en **.json** como **height**.
+- **Dirección del plano**: sirve para saber el plano en 3 dimensiones que representaría el plano. - **Ancho**: variable numérica que determina el ancho del componente. Se identifica en **.json** como **planeDir**. Es una variable entera, donde cada número en el rango [0, 2] representa un tipo de plano.
+  - **PLANO X valor -> 0**.
+  - **PLANO Y valor -> 1**.
+  - **PLANO Z valor -> 2**.
+- **Material**: representa el material que usará el plano como textura. Se trata de un nombre configurado dentro de un archivo **.material**. Se identifica en **.json** como **planeMaterial**.
+#### Ejemplo
+```json
+{
+  "Components": 
+  [
+    {
+      "Component": "Plane",
+      "Type": "Render",
+      "Parameters": {
+        "planeName": "NombrePlano",
+        "width": 700.0,
+        "height": 600.0,
+        "planeDir": 0,
+        "planeMaterial": "texturaMaterial"
+      }
+    }
+  ]
+}
+```
+
+## <a name = "cam"></a> 6.2 Camera
+**"Component": "Camera"**
+
+Se trata del componente que informa al sistema lo que debe renderizar la ventana de juego (**Viewport**). Pueden existir varias cámaras si se configura con conciencia los valores del **Viewport**, por ejemplo, para crear un minimapa, pero solo puede existir una cámara por entidad, como se expresa anteriormente. Posee los siguientes parámetros de configuración en .json:
+- **Nombre**: identificador de la cámara en el susbsistema de renderizado. Se identifica en **.json** como **camName**.
+- **Posición**: se trata de un vector en 3 dimensiones, por tanto recibe 3 valores (x, y, z). Se identifica en **.json** como **"camPosition"**.
+- **LookAT**: posición hacia la que mira la cámara. Se identifica en **.json** como **"lookAt**.
+- **Viewport**: configura los valores del viewport de la cámara. Se identifica en **.json** como **"viewport** y posee sus propios parámetros de configuración:
+  - **Distancia en z**: representa la distancia local de la cámara desde la posición **lookAt** hacia donde mira la cámara. Es un valor entero y se identifica en **.json** como **"zOrder**.
+  - **Desplazamiento izquierda**: La posición relativa de la izquierda de la ventana gráfica en el objetivo. Solo acepta valores del siguiente rango [0, 1]. Se identifica en **.json** como **"left**.
+  - **Desplazamiento superior**: La posición relativa de la parte superior de la ventana gráfica en el objetivo. Solo acepta valores del siguiente rango [0, 1]. Se identifica en **.json** como **"top**.
+  - **Ancho**:variable numérica que determina el ancho del componente. Se identifica en **.json** como **width**.
+  - **Alto**: variable numérica que determina el ancho del componente. Se identifica en **.json** como **height**.
+- **Color de Viewport**: es un vector de 4 dimensiones (r, g, b, a) que representa el color del objeto. Se identifica en **.json** como **viewportColor**.
+- **AutoAspectRatio**: informa al sistema sobre la automatización del AspectRatio.  Se identifica en **.json** como **autoAspectRatio**.
+- **NearClipDistance**: la distancia al plano de recorte cercano desde el **_frustrum_** en coordenadas mundiales. Se identifica en **.json** como **nearClipDistance**.
+- **FarClipDistance**: la distancia al plano de recorte lejano desde el **_frustrum_** en coordenadas mundiales. Se identifica en **.json** como **farClipDistance**.
+
+#### Ejemplo
+```json
+{
+  "Components": [
+    {
+      "Component": "Camera",
+      "Type": "Render",
+      "Parameters": {
+        "camName": "mainCamera",
+        "position": [100, 0, 0],
+        "lookAt": [ 0, 0, 0 ],
+        "autoAspectRatio": true,
+        "viewport": {
+          "zOrder": 0,
+          "left": 0,
+          "top": 0,
+          "width": 1,
+          "height": 1
+        },
+        "viewportColor": [ 1.0, 0.0, 0.0, 1.0 ],
+        "autoAspectRatio": false,
+        "nearClipDistance": 1,
+        "farClipDistance": 10000
+      }
+    }
+  ]
+}
+```
+## <a name = "lightcmp"></a>6.3 Light
+**"Component": "LightComponent"**
+
+Componente que modifica la luz de la entidad a la que se asocie el componente. Posee los siguientes parámetros de configuración en .json:
+- **Nombre**: identificador de la luz en el susbsistema de renderizado. Se identifica en **.json** como **lightName**.
+- **Tipo de luz**: determina el tipo de luz que se crea. Se identifica en **.json** como **lightType** y recibe un entero como valor, donde los enteros están comprendidos en el siguiente rango de valores [0, 2].
+  - **Luz de punto valor -> 0**.
+  - **Luz direccional valor -> 1**.
+  - **SpotLight valor -> 2**.
+- **Color de difusión**: aplica el color **diffuese** a la luz. Es un vector de 3 dimensiones (r, g, b) y Se identifica en **.json** como **diffuseColour**.
+- **Intensidad**: representa la potencia de la luz y recibe un entero como valor. Se identifica en **.json** como **lightPower**.
+- **Visible**: determina si la luz es visible o invisible. Se identifica en **.json** como **visible**.
+- **Sombras visibles**: determina si las sombras son visibles o invisibles. Se identifica en **.json** como **castShadow**.
+- **Dirección de la luz**: se trata de un vector en 3 dimensiones, por tanto recibe 3 valores (x, y, z). Se identifica en **.json** como **lightDirection**.
+
+#### Ejemplo
+```json
+{
+  "Components": [
+    {
+      "Component": "LightComponent",
+      "Type": "Render",
+      "Parameters": {
+        "lightName": "Luz",
+        "lightType": 1,
+        "diffuseColour": [ 1.0, 0.0, 0.0 ],
+        "lightPower": 1.0,
+        "visible": true,
+        "castShadow": true,
+        "lightDirection": [ 0.0, 0.0, 1.0 ]
+      }
+    }
+  ]
+}
+```
+## <a name = "meshcmp"></a> 6.4 Mesh
+**"Component": "MeshComponent"**
+
+Se trata del componente que renderiza mallas en 3 dimensiones. Posee los siguientes parámetros de configuración en .json:
+- **Nombre**: nombre de la malla que se va a utilizar. Se identifica en **.json** como **meshName** y no se debe pasar el nombre del archivo + extensión, sino solo el nombre del archivo, i.e., **"meshName": "penguin" NO "meshName": "penguin.mesh".**
+- **Nombre del material**: nombre del material del archivo **.material** que se utiliza.  Se identifica en **.json** como **meshMaterial**.
+#### Ejemplo
+```json
+{
+    "Components": [
+      {
+        "Component": "MeshComponent",
+        "Type": "Render",
+        "Parameters": {
+          "meshName": "penguin",
+          "meshMaterial": "Practica1_Azulejo"
+        }
+      }
+  ]
+}
+```
+# <a name = "beginPhysics"></a>7. Componentes Physics
+"Type": "Common"
+## <a name = "rb"></a>7.1 RigidBody
+**"Component": "RigidBody"**
+
+Componente que dota a la entidad de propiedades físicas. Posee los siguientes parámetros de configuración en .json:
+
+- **Masa**: representa la masa física del objeto. Se identifica en **.json** como **mass**.
+- **Restitución**: representa la restitución física del objeto. Se identifica en **.json** como **restitution**.
+- **Damping Lineal**: representa el **_damping_** lineal físico del objeto. Se identifica en **.json** como **dampingLin** y recibe un valor entre 0 y 1.
+- **Damping Angular**: representa el **_damping_** angular físico del objeto. Se identifica en **.json** como **dampingAng**.
+- **Gravedad**: representa la gravedad del propio objeto, en caso de quedar vacío se cogerá la gravedad establecida por defecto en el mundo. Se identifica en **.json** como **gravity**.
+- **Velocidad lineal inicial**: representa la velocidad lineal inicial física del objeto. Se identifica en **.json** como **linealVel**.
+- **Fricción**: representa la fricción física del objeto. Se identifica en **.json** como **friction**.
+- **Estado**: representa el estado del objeto a partir una cadena de caracteres. Se identifica en **.json** como **state** y se procesan los siguientes valores:
+  - **"Trigger"**: le informa al sistema de que esta entidad es un objeto **Trigger**.
+  - **"Kinematic"**: le informa al sistema de que esta entidad es un objeto **cinemático**.
+  - **"Static"**: le informa al sistema de que esta entidad es un objeto **estático**.
+  ##### NOTA: En caso de no escribir ningún tipo o de escribir un valor incorrecto, se cogerá el estado por defecto, un objeto dinámico.
+- **Factor lineal**: representa el factor lineal físico del objeto. Se identifica en **.json** como **linearFactor**.
+- **Factor angular**: representa el factor angular físico del objeto. Se identifica en **.json** como **angularFactor**.
+- **Malla de colisión**: determina si se usa la malla del componente **Mesh** o si se genera una manualmente. Se identifica en **.json** como **mShape**.
+- **Forma de la colisión**: configura manualmente la malla de colisión del objeto. Se identifica en **.json** como **shape** y posee los siguientes parámetros de configuración.
+  - **"id": "Box"**: malla en forma de cubo.
+    - **"size"**: tamaño en 3 dimensiones (x, y, z)
+  - **"id": "Sphere"**: malla en forma de esfera.
+    - **"radius"**: radio de la esfera.
+  - **"id": "Cylinder"**: malla en forma de cilindro.
+    - **"size"**: tamaño en 3 dimensiones (x, y, z)
+  - **"id": "Cone"**: malla en forma de cono
+    - **"radius"**: radio de la base
+    - **"height"**: altura del cono
+  - **"id": "Capsule"**: malla en forma de cilindro
+    - **"radius"**: radio de la malla
+    - **"height"**: altura de la malla
+  ##### NOTA: las unidades utilizadas en el sistema físico del motor no son las mismas que se las que se usan en el sistema gráfico, es decir, x = 1 en física no es lo mismo que x = 1 en gráfica, por tanto los ajustes se deben realizar a mano.
+ - **Grupo de colisión**: determina el grupo de colisión del objeto. Se identifica en **.json** como **group** y recibe un entero. Si es -1 el objeto colisiona con todo, si es 0 no colisiona con nada, por lo que los grupos del usuario se determinan a partir de 1.
+ - **Máscara de colisión**: determina la máscara de colisión del objeto. Se identifica en **.json** como **mask** y recibe un entero. Si es -1 el objeto colisiona con todo, si es 0 no colisiona con nada, por lo que las máscaras del usuario se determinan a partir de 1.
+#### Ejemplo de grupos y máscaras configuradas manualmente
+![image](https://user-images.githubusercontent.com/47497948/119551641-2519e780-bd9a-11eb-9584-4a2684a91f6f.png)
+#### Ejemplo con malla gráfica
+```json
+{
+    "Components": [
+      {
+        "Component": "RigidBody",
+        "Type": "Physics",
+        "Parameters": {
+          "mass": 50,
+          "restitution": 0.5,
+          "dampingLin": 0,
+          "dampingAng": 0,
+          "gravity": [ 0.0, 0.0, 0.0 ],
+          "linealVel": [ 0.0, 0.0, 0.0 ],
+          "friction": 0.5,
+          "state": "Trigger",
+          "linearFactor": 2.0,
+          "angularFactor": 1.0,
+          "mShape": true,
+          "mask":26,
+          "group":1,
+        }
+      }
+  ]
+}
+```
+#### Ejemplo con malla gráfica
+```json
+{
+    "Components": [
+      {
+        "Component": "RigidBody",
+        "Type": "Physics",
+        "Parameters": {
+          "mass": 50,
+          "restitution": 0.5,
+          "dampingLin": 0,
+          "dampingAng": 0,
+          "gravity": [ 0.0, 0.0, 0.0 ],
+          "linealVel": [ 0.0, 0.0, 0.0 ],
+          "friction": 0.5,
+          "state": "Trigger",
+          "linearFactor": 2.0,
+          "angularFactor": 1.0,
+          "mShape": false,
+          "shape":{
+            "id": "Cone",
+            "radius": 20.0,
+            "height": 40
+          },
+          "mask":26,
+          "group":1,
+        }
+      }
+  ]
+}
+```
+
+# <a name = "beginUI"></a>8. Componentes UI
+# <a name = "beginLUA"></a>9. Componentes LUA
