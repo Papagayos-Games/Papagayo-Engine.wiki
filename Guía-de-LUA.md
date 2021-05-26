@@ -1,18 +1,20 @@
 # Instrucciones de uso
 
-Bienvenido al manual de uso de LUA de **Papagayo Engine**. En esta guía trataremos los siguientes puntos:
+Bienvenido al manual de uso de LUA de **Papagayo Engine**. Antes de continuar se recomienda haber leído la guía de [**Papagayo Engine**](https://github.com/Papagayos-Games/Papagayo-Engine/wiki/Guia-Papagayo-Engine) en la que se explica de forma exhaustiva como funciona el motor para comprender en su totalidad para no tener dificultades a la hora de emplear esta guía.
 
-- Cómo crear una clase con LUA y cómo añadirla a una entidad del juego
-- Cómo trabajar en LUA con clases del motor
+Trataremos los siguientes puntos:
 
-# Cómo crear una clase en LUA  y cómo añadirla a una entidad del juego
+- [Cómo crear una clase con LUA y cómo añadirla a una entidad del juego](#intro)
+- [Cómo trabajar en LUA con clases del motor](#motor)
+
+# <a name = "intro"></a>Cómo crear una clase en LUA  y cómo añadirla a una entidad del juego
 
 Las clases de LUA que procesa nuestro motor deben de seguir el siguiente convenio: 
 
 - Una tabla local de LUA que tendrá como nombre el comportamiento de esta clase (**local default = {}**). Al final haremos un return 
 de dicha tabla una vez hayamos añadido todas las funciones que necesitemos.
 
-- Mínimo 3 funciones no locales que se identificaran con los siguientes strings: **instantiate**, **start** y **update**. 
+- Mínimo 3 funciones no locales que se identificaran con los siguientes strings: **[instantiate](#instantiate)**, **[start](#start)** y **[update](#update)**. 
 
 ```Lua
 local default = {}
@@ -38,7 +40,7 @@ end
 return default
 ```
 
-- Opcionalmente y sólo en el caso que queramos realizar determinadas acciones cuando la entidad que tenga asociada este script colisione, podemos añadir los siguientes métodos: **onCollisionEnter**, **onCollisionStay** y **onCollisionExit**. Es necesario para que estas llamadas se realicen correctamente que la entidad tenga asociada también un componente **RigidBody**.
+- Opcionalmente y sólo en el caso que queramos realizar determinadas acciones cuando la entidad que tenga asociada este script colisione, podemos añadir los siguientes métodos: **[onCollisionEnter](#collision)**, **[onCollisionStay](#collision)** y **[onCollisionExit](#collision)**. Es necesario para que estas llamadas se realicen correctamente que la entidad tenga asociada también un componente **RigidBody**.
 
 ```LUA
 --Continuamos el ejemplo de la clase default
@@ -58,7 +60,7 @@ end
 
 ```
 
-## **Instantiate**
+## <a name = "instantiate"></a>**Instantiate**
 En la función **instantiate**, se declara una tabla local que se devolverá al motor con los parámetros y variables necesarios para de esa clase. También recibe como parámetro la propia entidad que contiene a este componente de lua. Se podrá pasarle parámetros a esta clase al momento de construirla (mediante un archivo **.json**) de la siguiente forma:
 
 ```json 
@@ -106,7 +108,7 @@ playerController["instantiate"] = function (params, entity)
     return self
 end
 ``` 
-## **Start**
+## <a name = "start"></a> **Start**
 
 La función **start** nos sirve para obtener variables relativas por ejemplo a otros componentes que contiene nuestra entidad o
 cualquier otra del juego. Recibe dos parámetros: **_self** que es la tabla que creamos en el método instatiate y que contenía informacion y **lua**. Este lua es una referencia a nuestro LUAManager del motor, gracias al cual (y haciendo llamadas a sus métodos) podemos acceder a las entidades, managers y otros componentes del motor según necesitemos para hacer comprobaciones de qué teclas han sido pulsadas o para obtener por ejemplo el RigiBody de nuestra entidad y aplicarle una fuerza en una circunstancia concreta. Puesto que **_self** es una tabla de Lua podemos ir añadiéndole parámetros según nos convenga. Por ejemplo, podríamos coger el RigidBody de la entidad en el start y como ya contamos con la referencia en la tabla _self usarlo 
@@ -121,17 +123,19 @@ default["start"] = function (_self, lua)
 end
 
 default["update"] = function (_self, lua)
-    _self.rb:addForce(Vector3(-10,0,0), Vector3(0,0,0), 1) --Recibe fuerza, posicion relativa al rigidbody del que ejercemos la fuerza, 
-                                                           --modo->0 normal 1 impulso
+    --Recibe fuerza, posicion relativa al rigidbody del que ejercemos la fuerza, 
+    --modo->0 normal 1 impulso
+    _self.rb:addForce(Vector3(-10,0,0), Vector3(0,0,0), 1) 
+                                                         
 end
 
 --... resto de funciones de lua
 ```
-## **Update**
+## <a name = "update"></a>**Update**
 
 En la función **update** se implementarían el comportamiento que queremos que este componente tenga en cada iteración del bucle. Recibe de la misma forma que el **start** la tabla _self con las variables que necesite y el LUAManager. Recibe como parámetro adicional **deltaTime**, el cual almacena en **segundos** cuanto tiempo ha transcurrido desde la última iteración.
 
-## **OnCollisionEnter**, **OnCollisionStay** y **OnCollisionExit**
+## <a name = "collision"></a> **OnCollisionEnter**, **OnCollisionStay** y **OnCollisionExit**
 
 Tal y como se menciona anteriormente, para el correcto funcionamiento de estos métodos la entidad debe contar con un componente **RigidBody**. Dichos métodos reciben como parámetros una la tabla de lua que contiene la información propia de la entidad y una referencia a LUAManager, además de la **entidad** (no el RigidBody) con la que ha colisionado. Evidentemente para que dicha colisión ocurra, la entidad otherRB también debe contar con un componente **RigidBody**. Un ejemplo de gestión de colisiones mediante estas funciones podría ser el siguiente:
 
@@ -147,14 +151,32 @@ meteor["onCollisionEnter"] = function(_self, lua, otherRb)
         lua:getCurrentScene():destroyEntity(_self.entity)
   end 
 end
-
 ```
 
-# Cómo trabajar en LUA con clases del motor
+# <a name = "motor"></a>Cómo trabajar en LUA con clases del motor
 
-Se pueden acceder a determinados componentes o sistemas de nuestro motor desde Lua. Para ello hemos definido una lista de funciones y clases que podemos utilizar en lua.
+Se pueden acceder a determinados componentes o sistemas de nuestro motor desde Lua. Para ello hemos definido una lista de funciones y clases que podemos utilizar. 
+ 
+## Índice : 
 
-## Relacionadas con la clase Vector3
+- 1 . [Vector3](#vector3)
+- 2 . [Entity](#entity)
+- 3 . [Componentes](#component)
+    - 3.1 [Transform](#transform)
+    - 3.2 [RigidBody](#rigidBody)
+    - 3.3 [Mesh](#mesh)
+    - 3.4 [Camera](#camera)
+    - 3.5 [Plane](#plane)
+    - 3.6 [Light](#light)
+    - 3.7 [UIButton](#uibutton)
+    - 3.8 [UILabel](#uilabel)
+    - 3.9 [LUAComponent](#luacomponent)
+- 4 . [Scene](#scene)
+- 5 . [OgreContext](#ogrecontext)
+- 6 . [InputSystem](#beginRender)
+- 7 . [Otros métodos](#otros)
+
+## <a name = "vector3"></a> Relacionadas con la clase Vector3
 ```Lua
 --Construir un Vector 3
 local pos = Vector3(0,1,30)
@@ -172,10 +194,8 @@ local sum = Vector3(pos.x, pos.y +10, pos.z +600)
 local mag = sum.normalize()
 ```
 
-## Relacionadas con la clase entidad
-
+## <a name = "entity"></a>Relacionadas con la clase Entity
 ```Lua
-
 --devuelve la entidad cuyo nombre es el que viene definido en los parámetros
 _self.entity = lua:getEntity("nombreDeLaEntidad") 
 
@@ -184,12 +204,53 @@ _self.entity:start()
 
 --Coger el nombre asociado a la entidad
 local name = _self.entity:getName()
-
 ``` 
 
-## Relacionadas con el componente Rigidbody
-```Lua
+## <a name = "component"></a>Relacionadas con la clase Component
+Puesto que con [**LUABrigde**](https://github.com/kunitoki/LuaBridge3), la librería auxiliar que utiliza el motor para gestionar LUA, se puede definir  herencia entre las clases de LUA que queramos utilizar.
 
+Esto lo hemos aplicado para poder acceder a determinados métodos de la clase **Component** desde todas las clases que heredan de esta.
+
+```LUA 
+--Obtenemos el transform de la entidad
+local tr = lua:getTransform(_self.entity)
+
+--Métodos de la clase Component que se pueden llamar desde
+--cualquier clase que herede de esta
+
+--Comprobar si el componente está activo
+local compActive = tr:isActive()
+
+--Devuelve la entidad asociada a este componente
+local ent = tr:getEntity()
+```
+
+## <a name = "transform"></a> Relacionadas con el componente Transform
+```Lua
+-- devuelve el componente transform asociado a la entidad
+local tr = lua:getTransform(_self.entity)
+
+--Devuelve un Vector3 con la posicion del Transform
+local pos = tr:getPosition()
+
+--Devuelve un Vector3 con la rotacion del Transform
+local rot = tr:getRotation()
+
+--Devuelve un Vector3 con las dimensiones del Transform
+local scale = tr:getDimensions()
+
+--Cambiar la posicion del transform
+tr:setPosition(Vector3(0,0,0))
+
+--Cambiar la rotacion del transform
+tr:setRotation(Vector3(0,0,0))
+
+--Cambiar las dimensiones del transform
+tr:setDimension(Vector3(1,1,1))
+```
+
+## <a name = "rigidBody"></a>Relacionadas con el componente Rigidbody
+```Lua
 -- devuelve el componente rigidbody asociado a la entidad
 local rb = lua:getRigidbody(_self.entity) 
 
@@ -229,33 +290,25 @@ local vel = rb:getLinearVelocity()
 
 --Detectar colisiones con un objeto especifico
 local collision = rb:onCollisionEnter("idDelObjetoAComprobarColision")
+
+--Devuelve el grupo de colisiones al que pertenece el rb
+local group = rb:getGroup()
+
+--Devuelve la máscara de colisiones del rigidbody 
+--es decir, con que otros grupos colisionará
+local mask = rb:getMask()
+
+--Permitir solo el movimiento del rigidbody en los
+--ejes que se pasen como parámetro
+rb:setLinearFactor(Vector3(0,1,0)) --Solo eje Y
+
+--Permitir solo la rotación del rigidbody en los
+--ejes que se pasen como parámetro
+rb:setAngularFactor(Vector3(1,0,0))
+
 ```
 
-## Relacionadas con el componente Transform
-```Lua
--- devuelve el componente transform asociado a la entidad
-local tr = lua:getTransform(_self.entity)
-
---Devuelve un Vector3 con la posicion del Transform
-local pos = tr:getPosition()
-
---Devuelve un Vector3 con la rotacion del Transform
-local rot = tr:getRotation()
-
---Devuelve un Vector3 con las dimensiones del Transform
-local scale = tr:getDimensions()
-
---Cambiar la posicion del transform
-tr:setPosition(Vector3(0,0,0))
-
---Cambiar la rotacion del transform
-tr:setRotation(Vector3(0,0,0))
-
---Cambiar las dimensiones del transform
-tr:setDimension(Vector3(1,1,1))
-```
-
-## Relacionada con el componente Mesh
+## <a name = "mesh"></a> Relacionada con el componente Mesh
 ```LUA 
 -- devuelve el componente con maya de esta entidad
 local mesh = lua:getMesh(_self.entity)
@@ -267,7 +320,7 @@ mesh:setActive(false)
 mesh:setMaterial("nombreMaterial")
 ```
 
-## Relacionados con el componente Camera
+## <a name = "camera"></a> Relacionados con el componente Camera
 ```LUA 
 -- devuelve el componente cámara asociado a la entidad
 local camera = lua:getCamera(_self.entity)
@@ -296,7 +349,7 @@ local screenPos = camera:getScreenCoordinates(lua:getTransform(lua:getEntity("Pl
 
 ```
 
-## Relacionadas con el componente Plane
+## <a name = "plane"></a> Relacionadas con el componente Plane
 ```LUA
 -- devuelve el componente plano asociado a la entidad
 local plane = lua:getPlane(_self.entity) 
@@ -306,7 +359,7 @@ plane:setMaterial("NombreDelMaterial")
 
 ```
 
-## Relacionados con el componente Light
+## <a name = "light"></a> Relacionados con el componente Light
 ```LUA 
 --devuelve el componente luz asociado a la entidad
 local light = lua:getLight(_self.entity) 
@@ -327,8 +380,7 @@ lua:setLightPower(0.5)
 lua:setCastShadow(true)
 ```
 
-## Relacionados con el componente UIButton
-
+## <a name = "uibutton"></a> Relacionados con el componente UIButton
 ```LUA
 --Devuelve el componente UIButton asociado a la entidad
 local UIButton = lua:getUIButton(_self.entity)
@@ -342,13 +394,40 @@ UIButton:buttonWasPressed()
 --Metodo a invocar cuando se suelta el boton
 UIButton:buttonNotPressed()
 
+--Cambiar el texto del boton
+UIButton:setText("nuevoTexto")
 ```
 
-## Relacionados con la clase Scene
+## <a name = "uilabel"></a> Relacionados con el componente UIButton
+```Lua
+--Devuelve el componente UILabel asociado a la entidad
+local UILabel = lua:getUILabel(_self.entity)
 
+--Cambiar el texto a la label
+UILabel:setText("nuevoTexto")
+```
+## <a name = "luacomponent"></a> Relacionados con el componente LuaComponent
+```Lua
+--Devuelve una referencia a la tabla de "datos" del 
+--componente "health" asociado a esta entidad
+local health = lua:getLuaSelf(_self.entity, "health")
+
+--Si dicha tabla "health" tuviese una funcion "recieveDamage"
+--podriamos llamarla de la siguiente forma
+-- (recieveDamage devuelve true cuando la vida del jugador es menor que 0)
+if health.recieveDamage(30) then
+    lua:getCurrentScene():destroyEntity(_self.entity)
+end
+
+```
+
+## <a name = "scene"></a> Relacionados con la clase Scene
 ```LUA 
--- obtener la escena actual en ejecución
+--obtener la escena actual en ejecución
 local currentScene = lua:getCurrentScene() 
+
+--Cambiar de escena
+lua:changeScene("nombreDeLaEscena")
 
 --Limpiar la escena, borrando todas sus entidades, componentes, etc.
 currentScene:clean()
@@ -373,7 +452,7 @@ currentScene:destroyEntity(player)
 currentScene:destroyEntityByName("Player")
 
 ```
-## Relacionados con OgreContext
+## <a name = "ogrecontext"></a> Relacionados con OgreContext
 ``` LUA
 --devuelve ogreContext
 local OgreContext = lua:getOgreContext()
@@ -384,14 +463,24 @@ local ancho = OgreContext:getWindowWidth()
 --Obtener el alto de la pantalla (int)
 local alto = OgreContext:getWindowHeight()
 
-```
-## Relacionados con el inputSystem
+--Cambiar el skyplane de la escena
+local distZ = -70
+local ancho = 10
+local alto = 10
+local curvaturaSkyplane = 4.0
+OgreContext:setSkyPlane("nombreSkyplaneMateria"´, distZ, ancho, alto, curvaturaSkyplane )
 
+--Cambiar el factor de Scroll de un material concreto
+local scrollX = -0.1
+local scrollY = 0.5
+OgreContext:changeMaterialScroll("nombreMaterial", scrollX, scrollY)
+```
+## <a name = "inputsystem"></a> Relacionados con el InputSystem
 Para facilitar el uso de esta clase, facilitamos un script de lua llamado keycode.lua con el siguiente contenido:
 
 ```LUA
 -- Almacena las teclas que vayamos a usar para el input
--- Para anyadir una tecla nueva hay que buscar en el archivo SDL_scancode.h
+-- Para anyadir una tecla nueva hay que buscar en el archivo  SDL_scancode.h
 Keycode = {
     A = 4,
     D = 7,
@@ -434,7 +523,7 @@ local time = input:getTicks()
 
 ```
 
-## Otros métodos
+## <a name = "otros"></a> Otros métodos
 ```Lua
 --instancia una entidad definida en un prefab y la devuelve
 local newEntity = lua:instantiate("nombreDelPrefab") 
@@ -442,10 +531,9 @@ local newEntity = lua:instantiate("nombreDelPrefab")
 --devuelve la clase de lua (script) 
 local luaComponent = lua:getLuaClass("nombreDeLaClase") 
 
---Para cambiar de escena
-lua:changeScene("nombreDeLaEscena")
-
 --Para cerrar la aplicacion
 lua:closeApp()
 
+--Cambiar la musica del juego
+lua:setMusic("rutaCancion")
 ```
