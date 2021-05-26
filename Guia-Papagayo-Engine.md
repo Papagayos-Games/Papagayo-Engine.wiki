@@ -20,6 +20,9 @@ Bienvenido a la guía del motor **_Papagayo Engine_** desarrollado por **_Papaga
 - 7 . [Componentes Physics](#beginPhysics)
     - 7.1 [RigidBody](#rb)
 - 8 . [Componentes UI](#beginUI)
+  - 8.1 [UIButton](#buttonUI)
+  - 8.2 [UIImage](#ImageUI)
+  - 8.3 [UIPointer](#pointerUI)
 - 9 . [Componentes LUA](#beginLUA)
 
 # <a name = "intro"></a>1. Introducción
@@ -340,9 +343,8 @@ Para crear un componente es muy importante especificar a que tipo de sistema per
 |-|-|-|-|-|
 |[Transform](#tr)|[Plane](#planecmp)|[LuaComponent](#luacmp)|[RigidBody](#rb)|[UIButton](#buttonUI)|
 |-|[Camera](#cam)|-|-|[UIImage](#ImageUI)|
-|-|[Light](#lightcmp)|-|-|[UILabel](#labelUI)|
-|-|[Mesh](#meshcmp)|-|-|[UIPointer](#pointerUI)|
-|-|-|-|-|[UISlider](#sliderUI)|
+|-|[Light](#lightcmp)|-|-|[UIPointer](#pointerUI)|
+|-|[Mesh](#meshcmp)|-|-|-|
 
 # <a name = "beginCommon"></a>5. Componentes Common
 "Type": "Common"
@@ -510,6 +512,7 @@ Se trata del componente que renderiza mallas en 3 dimensiones. Posee los siguien
   ]
 }
 ```
+
 # <a name = "beginPhysics"></a>7. Componentes Physics
 "Type": "Common"
 ## <a name = "rb"></a>7.1 RigidBody
@@ -609,4 +612,206 @@ Componente que dota a la entidad de propiedades físicas. Posee los siguientes p
 ```
 
 # <a name = "beginUI"></a>8. Componentes UI
+"Type": "UI"
+
+Al no poder crear más de un componente del mismo tipo en una misma entidad no se puede crear un **_prefab_** de nombre **Canvas.json** que contendría todos los elementos de la **GUI** de un menú, por ejemplo, el menú principal. No obstante, es recomendable trabajar de la siguiente manera; crear una carpeta con el nombre del menú, por ejemplo, **mainMenu**, donde se crearán los **_prefabs_**. Cada una de estas entidades tendrá el funcionamiento de uno de los componentes de la **GUI**, por ejemplo, para hacer los botones de **mainMenu** se puede tener una estructura como esta: 
+![image](https://user-images.githubusercontent.com/47497948/119639587-0b1eea00-be18-11eb-85fa-6248cd877249.png)
+
+Además, las entidades que vayan destinadas a formar parte de la **GUI** no necesitan un componente **Transform** ya que no pertenecen al mundo real del juego, sino que pertenece al espacio de coordenadas de la ventana, donde el posicionamiento funciona diferente.
+
+## <a name = "buttonUI"></a>8.1 UIButton
+**"Component": "Button"**
+
+Se trata de un componente de interfaz que actúa como un botón. Posee los siguientes parámetros de configuración en .json:
+- **Posición**: es la posición relativa del componente respecto a la ventana. Recibe un vector de dos dimensiones (x, y) donde x = [0, 1]; y = [0, 1]. Se identifica en **.json** como **position**.
+- **Tamaño**: es tamaño del componente. Recibe un vector de dos dimensiones (x, y). Se identifica en **.json** como **size**.
+- **Nombre**: Es el nombre que identifica al componente en el subsistema de **CEGUI**. Se identifica en **.json** como **name**.
+- **Texto**: aplica la cadena de carácteres que se reciba para que aparezca superpuesto en el botón. Se identifica en **.json** como **text**.
+- **Tipo de botón**: según la configuración que se haya realizado en el archivo **.schemes** de la interfaz se pueden especificar diversos tipos de botones. Se identifica en **.json** como **type**.
+- **Propiedades**: según la configuración que se haya realizado en el archivo **.looknfeel** de la interfaz se pueden especificar diversas propiedades del botón y cambiar sus valores a través del **.json**. Se identifica en **.json** como **property** y recibe un **array** de **array** de **string** con dos parámetros.
+- **Activo**: detetermina si el componente está activo o inactivo. Se identifica en **.json** como **active**.
+#### NOTA: de momento el botón carece de funcionalidad, dado que la lógica se programa y se asocia desde LUA.
+#### TaharezLook.scheme -> aquí se observa el nombre del tipo de botón. En este caso es "Button", como se puede ver en la imagen
+![image](https://user-images.githubusercontent.com/47497948/119649397-dfedc800-be22-11eb-886e-d89f801e6d18.png)
+
+#### TaharezLook.looknfeel -> aquí se observan las propiedades usadas en el ejemplo siguiente.
+![image](https://user-images.githubusercontent.com/47497948/119649546-0ad81c00-be23-11eb-8336-af408d23c7ac.png)
+#### Ejemplo
+```json
+{
+  "Components": [
+    {
+      "Component": "Button",
+      "Type": "UI",
+      "Parameters": {
+        "position": [ 0.2, 0.4 ],
+        "size": [ 300, 100 ],
+        "name": "StartButton",
+        "text": "",
+        "type": "Button",
+        "property": [
+          [
+            "NormalImage",
+            "TaharezLook/PlayNormalButton"
+          ],
+          [
+            "PushedImage",
+            "TaharezLook/PlayPushButton"
+          ],
+          [
+            "HoverImage",
+            "TaharezLook/PlayHoverButton"
+          ]
+        ]
+      }
+    }
+  ]
+}
+```
+## <a name = "ImageUI"></a> 8.2 UIImage
+**"Component": "Image"**
+
+Se trata de un componente de interfaz que actúa como una imagen estática. Posee los siguientes parámetros de configuración en .json:
+- **Posición**: es la posición relativa del componente respecto a la ventana. Recibe un vector de dos dimensiones (x, y) donde x = [0, 1]; y = [0, 1]. Se identifica en **.json** como **position**.
+- **Tamaño**: es tamaño del componente. Recibe un vector de dos dimensiones (x, y). Se identifica en **.json** como **size**.
+- **Nombre**: Es el nombre que identifica al componente en el subsistema de **CEGUI**. Se identifica en **.json** como **name**.
+- **Tipo de imagen**: según la configuración que se haya realizado en el archivo **.schemes** de la interfaz se pueden especificar diversos tipos de imágenes. Se identifica en **.json** como **type**.
+- **Propiedades**: según la configuración que se haya realizado en el archivo **.looknfeel** de la interfaz se pueden especificar diversas propiedades de la imagen y cambiar sus valores a través del **.json**. Se identifica en **.json** como **property** y recibe un **array** de **array** de **string** con dos parámetros.
+- **Activo**: detetermina si el componente está activo o inactivo. Se identifica en **.json** como **active**.
+
+#### Ejemplo
+```json
+{
+    "Components": [
+      {
+        "Component": "Image",
+        "Type": "UI",
+        "Parameters": {
+          "position": [ 0.05, 0.05 ],
+          "size": [ 75, 75 ],
+          "name": "CreditsImage",
+          "type": "StaticImage",
+          "property": [
+            [
+              "Image",
+              "TaharezLook/LifeIcon"
+            ],
+            [
+              "FrameEnabled",
+              "false"
+            ],
+            [
+              "BackgroundEnabled",
+              "false"
+            ]
+          ]
+        }
+      }
+    ]
+}
+```
+## <a name = "pointerUI"></a> 8.3 UIPointer
+**"Component": "Pointer"**
+
+Se trata de un componente de interfaz que modifica el cursor. Posee los siguientes parámetros de configuración en .json:
+- **Imagen**: es el nombre de la imagen que se haya configurado a través de los archivos de configuración de la interfaz. Se identifica en **.json** como **pointerImage**.
+- **Visble**: determina si el cursor es visible o invisible. Se identifica en **.json** como **pointerImage**.
+
+#### Ejemplo
+```json
+{
+  "Components": [
+    {
+      "Component": "Pointer",
+      "Type": "UI",
+      "Parameters": {
+        "pointerImage": "TaharezLook/GreenArrow",
+        "visible": true
+      }
+    }
+  ]
+}
+```
+
+
 # <a name = "beginLUA"></a>9. Componentes LUA
+"Type": "LUA"
+
+Los componentes de LUA son especiales, dado que se usarán para determinar la lógica de las entidades y del juego. A diferencia del resto de componentes, se pueden crear varios componentes de LUA, de manera que pueda existir una lógica más encapsulada en las entidades.
+Además, el nombre del parámetro **"Component":** depende del nombre del script realizado, puesto que no existen nombre predefinidos.
+
+Te recomendamos echarle un ojo a nuestra [Guía de LUA](https://github.com/Papagayos-Games/Papagayo-Engine/wiki/Gu%C3%ADa-de-LUA) para aprender más sobre ello.
+#### Ejemplo **.json**
+```json
+{
+  "Components": [
+    {
+      "Component": "Button",
+      "Type": "UI",
+      "Parameters": {
+        "position": [ 0.2, 0.4 ],
+        "size": [ 300, 100 ],
+        "name": "StartButton",
+        "text": "",
+        "type": "Button",
+        "property": [
+          [
+            "NormalImage",
+            "TaharezLook/PlayNormalButton"
+          ],
+          [
+            "PushedImage",
+            "TaharezLook/PlayPushButton"
+          ],
+          [
+            "HoverImage",
+            "TaharezLook/PlayHoverButton"
+          ]
+        ]
+      }
+    },
+    {
+      "Component": "ChangeScene",
+      "Type": "LUA",
+      "Parameters": {
+        "scene": "cyberStork"
+      }
+    }
+  ]
+}
+```
+#### Ejemplo .lua
+```lua
+local JSON = assert(loadfile "LuaScripts/json.lua")()
+
+local UIclase = {}
+
+UIclase["instantiate"] = function (params, entity)
+    p = JSON:decode(params)
+    local self = {}
+    self.entity = entity
+    
+    if p.scene ~= nil then
+        self.scene = p.scene
+    else
+        self.scene = "mainMenu"
+    end
+    
+    return self
+end
+
+UIclase["start"] = function (_self, lua)
+    _self.button = lua:getUIButton(_self.entity)
+end
+
+UIclase["update"] = function (_self, lua)
+    if _self.button:getButtonPressed() == true then
+        lua:changeScene(_self.scene)
+        _self.button:buttonNotPressed()
+    end
+
+
+end
+
+return UIclase
+```
