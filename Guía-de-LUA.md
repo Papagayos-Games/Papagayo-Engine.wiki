@@ -14,7 +14,7 @@ Las clases de LUA que procesa nuestro motor deben de seguir el siguiente conveni
 - Una tabla local de LUA que tendrá como nombre el comportamiento de esta clase (**local default = {}**). Al final haremos un return 
 de dicha tabla una vez hayamos añadido todas las funciones que necesitemos.
 
-- Mínimo 3 funciones no locales que se identificaran con los siguientes strings: **[instantiate](#instantiate)**, **[start](#start)** y **[update](#update)**. 
+- 3 funciones no locales que se identificaran con los siguientes strings: **[instantiate](#instantiate)**, **[start](#start)** y **[update](#update)**. 
 
 ```Lua
 local default = {}
