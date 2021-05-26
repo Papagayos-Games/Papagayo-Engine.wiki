@@ -30,11 +30,32 @@ default["start"] = function (_self, lua)
     --la entidad que contiene a este componente de LUA
 end
 
-default["update"] = function (_self, lua)
+default["update"] = function (_self, lua, deltaTime)
     --Método que se llama en cada iteración del juego
 end
-
+--Más metodos
+----------------------------------------------------------------------
 return default
+```
+
+- Opcionalmente y sólo en el caso que queramos realizar determinadas acciones cuando la entidad que tenga asociada este script colisione, podemos añadir los siguientes métodos: **onCollisionEnter**, **onCollisionStay** y **onCollisionExit**. Es necesario para que estas llamadas se realicen correctamente que la entidad tenga asociada también un componente **RigidBody**.
+
+```LUA
+--Continuamos el ejemplo de la clase default
+
+
+default["onCollisionEnter"] = function (_self, lua,  otherRb)
+--Método que se llama en la primera iteración física en la que se produzca la colisión
+end
+
+default["onCollisionStay"] = function (_self, lua,  otherRb)
+--Método que se llama en los sucesivos pasos físicos en los que continue dicha colisión
+end
+
+default["onCollisionExit"] = function (_self, lua,  otherRb)
+--Método que se llama tras finalizar la colisión entre ambos objetos
+end
+
 ```
 
 ## **Instantiate**
@@ -72,13 +93,16 @@ playerController["instantiate"] = function (params, entity)
     self.name = "testScene2" 
 
     --Si se olvida asignar la velocidad se pone 1 por defecto
-    if p.speed ~= nil then
-        self.speed = p.speed
-    else
-        self.speed = 1
+    self.speed = 1
+    self.entity = entity
+    
+    --Si existe Parameters:{} en el .json
+    if p ~= nil then
+        if p.speed ~= nil then
+           self.speed = p.speed
+        end
     end
 
-    self.entity = entity
     return self
 end
 ``` 
@@ -105,12 +129,48 @@ end
 ```
 ## **Update**
 
-En la función **update** se implementarían el comportamiento que queremos que este componente tenga en cada iteración del bucle. Recibe de la misma forma que el **start** la tabla _self con las variables que necesite y el LUAManager.
+En la función **update** se implementarían el comportamiento que queremos que este componente tenga en cada iteración del bucle. Recibe de la misma forma que el **start** la tabla _self con las variables que necesite y el LUAManager. Recibe como parámetro adicional **deltaTime**, el cual almacena en **segundos** cuanto tiempo ha transcurrido desde la última iteración.
 
+## **OnCollisionEnter**, **OnCollisionStay** y **OnCollisionExit**
+
+Tal y como se menciona anteriormente, para el correcto funcionamiento de estos métodos la entidad debe contar con un componente **RigidBody**. Dichos métodos reciben como parámetros una la tabla de lua que contiene la información propia de la entidad y una referencia a LUAManager, además de la **entidad** (no el RigidBody) con la que ha colisionado. Evidentemente para que dicha colisión ocurra, la entidad otherRB también debe contar con un componente **RigidBody**. Un ejemplo de gestión de colisiones mediante estas funciones podría ser el siguiente:
+
+```Lua 
+meteor["onCollisionEnter"] = function(_self, lua, otherRb)
+  print("OnCollisionEnter: meteor")
+  --Obtenemos el grupo de colisiones al que pertenece la entidad 
+  local group = lua:getRigidbody(otherRb):getGroup()
+
+  if group == 1 then 
+        lua:changeScene("gameOver")
+  else 
+        lua:getCurrentScene():destroyEntity(_self.entity)
+  end 
+end
+
+```
 
 # Cómo trabajar en LUA con clases del motor
 
 Se pueden acceder a determinados componentes o sistemas de nuestro motor desde Lua. Para ello hemos definido una lista de funciones y clases que podemos utilizar en lua.
+
+## Relacionadas con la clase Vector3
+```Lua
+--Construir un Vector 3
+local pos = Vector3(0,1,30)
+
+--Acceder a las componentes x, y, z del vector
+local x  = pos.x
+local y  = pos.y
+local z  = pos.z
+
+--Para realizar cualquier operacion de suma/resta/multiplicación/división hay que crearse un nuevo Vector3 y realizar
+--las operaciones por coordenadas del vector
+local sum = Vector3(pos.x, pos.y +10, pos.z +600)
+
+--Normalizar un vector, devuelve como resultado la magnitud de dicho vector antes de ser normalizado
+local mag = sum.normalize()
+```
 
 ## Relacionadas con la clase entidad
 
